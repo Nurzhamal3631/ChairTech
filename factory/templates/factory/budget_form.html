@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Управление Бюджетом | Chair ERP{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow mb-4 border-left-primary">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Управление Бюджетом</h6>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'budget_update' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="balance" class="form-label">Текущий баланс бюджета (сом.)</label>
+                        <input type="number" step="0.01" class="form-control" id="balance" name="balance" value="{{ budget.balance|stringformat:'f' }}" required>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-wallet2"></i> Обновить бюджет</button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary ms-2">Назад на дашборд</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

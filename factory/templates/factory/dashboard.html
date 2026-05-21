@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+
+{% block title %}Дашборд ChairTech{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Дашборд ChairTech</h1>
+    </div>
+
+    <!-- Content Row -->
+    <div class="row">
+        <!-- Monthly Expenses -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 border-start border-4 border-danger shadow-sm h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Расходы за месяц</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ month_expenses|floatformat:2 }} сом.</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-calendar-x fs-2 text-muted"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profit -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 border-start border-4 border-success shadow-sm h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Прибыль (Все время)</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ profit|floatformat:2 }} сом.</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-graph-up-arrow fs-2 text-muted"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Raw Materials & Products -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 border-start border-4 border-info shadow-sm h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Запасы (Всего)</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                Сырье: {{ total_raw_count }} ед.<br>
+                                Продукция: {{ total_prod_count }} ед.
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-box-seam fs-2 text-muted"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Active Loans -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 border-start border-4 border-warning shadow-sm h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Активные кредиты</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ active_loans|floatformat:2 }} сом.</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-bank fs-2 text-muted"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Row -->
+    <div class="row">
+        <!-- Revenue vs Expenses -->
+        <div class="col-xl-6 col-lg-6 mb-4">
+            <div class="card shadow-sm h-100 py-2">
+                <div class="card-header py-3 bg-white border-0">
+                    <h6 class="m-0 font-weight-bold text-primary">Доходы vs Расходы (сом.)</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area" style="height: 250px;">
+                        <canvas id="revenueExpenseChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Production Trends -->
+        <div class="col-xl-6 col-lg-6 mb-4">
+            <div class="card shadow-sm h-100 py-2">
+                <div class="card-header py-3 bg-white border-0">
+                    <h6 class="m-0 font-weight-bold text-info">Объем производства (шт.)</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area" style="height: 250px;">
+                        <canvas id="productionLineChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Charts Row -->
+    <div class="row mt-4">
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Динамика продаж (COM)</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area" style="height: 300px;">
+                        <canvas id="myBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Распределение расходов</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-pie pt-4 pb-2" style="height: 300px;">
+                        <canvas id="myPieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-12 mt-2">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-success">Линейный график (Темпы продаж)</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area" style="height: 300px;">
+                        <canvas id="myLineChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const salesDates = JSON.parse('{{ sales_dates|escapejs }}');
+    const salesTotals = JSON.parse('{{ sales_totals|escapejs }}');
+    const purchaseNames = JSON.parse('{{ purchase_names|escapejs }}');
+    const purchaseTotals = JSON.parse('{{ purchase_totals|escapejs }}');
+
+    // Bar Chart
+    var ctxBar = document.getElementById("myBarChart");
+    var myBarChart = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+            labels: salesDates,
+            datasets: [{
+                label: 'Выручка (сом.)',
+                data: salesTotals,
+                backgroundColor: '#4e73df',
+                hoverBackgroundColor: '#2e59d9',
+                borderRadius: 5,
+            }],
+        },
+        options: {
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    // Line Chart
+    var ctxLine = document.getElementById("myLineChart");
+    var myLineChart = new Chart(ctxLine, {
+        type: 'line',
+        data: {
+            labels: salesDates,
+            datasets: [{
+                label: 'Динамика продаж',
+                data: salesTotals,
+                borderColor: '#1cc88a',
+                backgroundColor: 'rgba(28, 200, 138, 0.1)',
+                fill: true,
+                tension: 0.3
+            }],
+        },
+        options: {
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    // Pie Chart
+    var ctxPie = document.getElementById("myPieChart");
+    var myPieChart = new Chart(ctxPie, {
+        type: 'doughnut',
+        data: {
+            labels: purchaseNames,
+            datasets: [{
+                data: purchaseTotals,
+                backgroundColor: ['#e74a3b', '#f6c23e', '#1cc88a', '#36b9cc'],
+                hoverBorderColor: "rgba(234, 236, 244, 1)",
+            }],
+        },
+        options: {
+            maintainAspectRatio: false,
+            cutout: '70%'
+        }
+    });
+    // New Charts
+    const ctxRE = document.getElementById("revenueExpenseChart");
+    new Chart(ctxRE, {
+        type: 'bar',
+        data: {
+            labels: ["Выручка", "Расходы"],
+            datasets: [{
+                label: 'Сумма (сом)',
+                data: [{{ sales_total|stringformat:"f" }}, {{ expenses_total|stringformat:"f" }}],
+                backgroundColor: ['#4e73df', '#e74a3b'],
+                hoverBackgroundColor: ['#2e59d9', '#be2617'],
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            scales: { yAxes: [{ ticks: { beginAtZero: true } }] }
+        }
+    });
+
+    const ctxPL = document.getElementById("productionLineChart");
+    new Chart(ctxPL, {
+        type: 'line',
+        data: {
+            labels: {{ sales_labels|safe }},
+            datasets: [{
+                label: "Выпуск продукции (шт)",
+                lineTension: 0.3,
+                backgroundColor: "rgba(54, 185, 204, 0.05)",
+                borderColor: "rgba(54, 185, 204, 1)",
+                pointRadius: 3,
+                pointBackgroundColor: "rgba(54, 185, 204, 1)",
+                pointBorderColor: "rgba(54, 185, 204, 1)",
+                pointHoverRadius: 3,
+                pointHoverBackgroundColor: "rgba(54, 185, 204, 1)",
+                pointHoverBorderColor: "rgba(54, 185, 204, 1)",
+                pointHitRadius: 10,
+                pointBorderWidth: 2,
+                data: [0, 0, {{ production_count|stringformat:"f" }}], 
+            }]
+        },
+        options: { maintainAspectRatio: false }
+    });
+</script>
+{% endblock %}

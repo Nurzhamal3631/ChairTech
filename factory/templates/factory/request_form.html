@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Новая заявка | ChairTech ERP{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center g-4">
+    <!-- Left: Form -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="m-0"><i class="bi bi-clipboard-plus me-2"></i>Создать заявку на производство</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" id="requestForm">
+                    {% csrf_token %}
+                    {% bootstrap_form form %}
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-send me-1"></i> Отправить заявку
+                        </button>
+                        <a href="{% url 'request_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1"></i> Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Live Preview -->
+    <div class="col-lg-5">
+        <!-- Info card -->
+        <div class="card shadow-sm border-0 mb-3" id="previewCard" style="display:none!important">
+            <div class="card-header bg-dark text-white py-3">
+                <h6 class="m-0"><i class="bi bi-graph-up-arrow me-2"></i>Предварительный расчёт</h6>
+            </div>
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                    <span class="text-muted">Продукция</span>
+                    <strong id="prev_product">—</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                    <span class="text-muted">Количество</span>
+                    <strong id="prev_qty">—</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                    <span class="text-muted">На складе сейчас</span>
+                    <span id="prev_stock_badge">—</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted">Себестоимость (за 1 ед.)</span>
+                    <strong id="prev_cost">—</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted text-success"><small>+ Наценка 30%</small></span>
+                    <strong id="prev_markup" class="text-success"><small>—</small></strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                    <span class="text-muted fw-bold">Цена продажи (за 1 ед.)</span>
+                    <strong id="prev_price" class="fw-bold">—</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                    <span class="text-muted">Ожидаемая выручка</span>
+                    <strong class="text-success fs-5" id="prev_revenue">—</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted">Маршрут обработки</span>
+                    <span id="prev_route" class="badge bg-info">—</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- How it works card -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-info-circle me-2 text-primary"></i>Как работает заявка</h6>
+                <ul class="list-unstyled mb-0 small">
+                    <li class="mb-2">
+                        <span class="badge bg-secondary me-2">0</span>
+                        <strong>Проверка склада</strong> — если готовая продукция есть, сразу продаём
+                    </li>
+                    <li class="mb-2">
+                        <span class="badge bg-info me-2">1</span>
+                        <strong>Проверка сырья</strong> — нужно ли закупать?
+                    </li>
+                    <li class="mb-2">
+                        <span class="badge bg-warning text-dark me-2">2</span>
+                        <strong>Закупка</strong> — если сырья не хватает (нужен бюджет)
+                    </li>
+                    <li class="mb-2">
+                        <span class="badge bg-primary me-2">3</span>
+                        <strong>Производство</strong> — списание сырья, выпуск продукции
+                    </li>
+                    <li class="mb-2">
+                        <span class="badge bg-success me-2">4</span>
+                        <strong>Продажа</strong> — реализация по цене +30%
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const products = {{ products_json|safe }};
+
+const productSel = document.getElementById('id_product');
+const qtyInput   = document.getElementById('id_quantity');
+const card       = document.getElementById('previewCard');
+
+function fmt(n) { return n.toLocaleString('ru-RU', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' сом.'; }
+
+function update() {
+    const pid = productSel ? productSel.value : null;
+    const qty = parseFloat(qtyInput ? qtyInput.value : 0) || 0;
+    if (!pid || !products[pid] || qty <= 0) {
+        card.style.display = 'none';
+        return;
+    }
+    card.style.removeProperty('display');
+
+    const p = products[pid];
+    const baseCost  = parseFloat(p.price);
+    const markup    = baseCost * 0.3;
+    const saleUnit  = baseCost + markup;
+    const revenue   = saleUnit * qty;
+    const inStock   = p.stock;
+    const hasStock  = inStock >= qty;
+
+    document.getElementById('prev_product').textContent = p.name;
+    document.getElementById('prev_qty').textContent     = qty + ' шт.';
+    
+    document.getElementById('prev_cost').textContent    = fmt(baseCost);
+    document.getElementById('prev_markup').textContent  = '+ ' + fmt(markup);
+    document.getElementById('prev_price').textContent   = fmt(saleUnit);
+    
+    document.getElementById('prev_revenue').textContent = fmt(revenue);
+
+    const stockBadge = document.getElementById('prev_stock_badge');
+    stockBadge.textContent = inStock + ' шт.';
+    stockBadge.className   = 'badge ' + (hasStock ? 'bg-success' : 'bg-warning text-dark');
+
+    const route = document.getElementById('prev_route');
+    if (hasStock) {
+        route.textContent   = '📦 Со склада → Продажа';
+        route.className     = 'badge bg-success';
+    } else {
+        route.textContent   = '⚙️ Проверка → Закупка → Производство → Продажа';
+        route.className     = 'badge bg-warning text-dark';
+    }
+}
+
+if (productSel) productSel.addEventListener('change', update);
+if (qtyInput)   qtyInput.addEventListener('input', update);
+update();
+</script>
+{% endblock %}

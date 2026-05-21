@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Отчет по зарплатам | ChairTech ERP{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Отчет по выплатам зарплат</h1>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">История выплат по сотрудникам</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Сотрудник</th>
+                        <th>Месяц</th>
+                        <th>Год</th>
+                        <th>Сумма (сом.)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in payments %}
+                    <tr>
+                        <td>{{ p.employee__full_name }}</td>
+                        <td>{{ p.month }}</td>
+                        <td>{{ p.year }}</td>
+                        <td class="fw-bold">{{ p.total|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">Информации о выплатах пока нет</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
